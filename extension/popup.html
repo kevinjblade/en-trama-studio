@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>En-Trama</title>
+<link rel="stylesheet" href="popup.css">
+<p id="status" role="status"></p>
+<form id="page">
+  <label><span data-text="title"></span><input id="title" required></label>
+  <label><span data-text="note"></span><textarea id="note" rows="3"></textarea></label>
+  <label><span data-text="into"></span><select id="target"></select></label>
+  <button data-text="savePage"></button>
+</form>
+<fieldset>
+  <legend data-text="whenSelect"></legend>
+  <label><input type="radio" name="mode" value="button"><span data-text="button"></span></label>
+  <label><input type="radio" name="mode" value="auto"><span data-text="auto"></span></label>
+  <label><input type="radio" name="mode" value="off"><span data-text="off"></span></label>
+  <p id="auto" data-text="autoNote" hidden></p>
+</fieldset>
+<script src="popup.js"></script>

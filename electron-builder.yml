@@ -1,0 +1,60 @@
+appId: com.entrama.studio
+productName: En-Trama Studio
+copyright: Copyright © 2026 En-Trama Studio
+directories:
+  buildResources: build
+  output: release
+# The interface is a static export, so no node_modules are shipped.
+files:
+  - electron/**
+  - out/**
+  - package.json
+  - "!node_modules"
+extraResources:
+  - from: extension
+    to: extension
+asar: true
+publish: null # the Store delivers Windows updates
+electronLanguages: [en, en-US, es, es-419, es_419]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+
+beforePack: build/before-pack.js
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: appx
+      arch: [x64, arm64]
+# Microsoft signs the Store package. These three values come from Partner Center > Product identity.
+appx:
+  applicationId: EnTramaStudio
+  displayName: En-Trama Studio
+  identityName: ${env.STORE_IDENTITY_NAME}
+  publisher: ${env.STORE_PUBLISHER}
+  publisherDisplayName: ${env.STORE_PUBLISHER_NAME}
+  backgroundColor: "#F6C915"
+  languages: [en-US, es-ES, es-MX]
+# For testing on your own computer: npm run dist:win:test
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  # There is no updater, so the installer packs tighter and leaves no copy of itself on the computer.
+  differentialPackage: false
+  packElevateHelper: false
+  include: build/installer.nsh
+  artifactName: En-Trama-Studio-Setup-${version}.${ext}
+
+mac:
+  icon: build/icon-mac.png
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  target:
+    - target: dmg
+      arch: universal
+dmg:
+  artifactName: En-Trama-Studio-${version}.${ext}

@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A still from a video file, for its thumbnail</title>
+<style>
+  body { margin: 0; background: #000; }
+  video { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+<video muted preload="auto"></video>
+<script>
+  const film = document.querySelector("video");
+  // The first frame is often black, so look a little further in.
+  film.onloadedmetadata = () => (film.currentTime = Math.min(3, film.duration / 3 || 0));
+  film.src = decodeURIComponent(location.hash.slice(1));
+</script>

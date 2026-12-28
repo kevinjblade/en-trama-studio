@@ -1,0 +1,89 @@
+{
+ "name": {
+  "message": "En-Trama Clipper"
+ },
+ "description": {
+  "message": "Save selected text, links, images, videos and pages to En-Trama Studio on your computer."
+ },
+ "command": {
+  "message": "Save the selection, or the page if nothing is selected"
+ },
+ "save": {
+  "message": "Save to En-Trama"
+ },
+ "menuText": {
+  "message": "Save selection to En-Trama"
+ },
+ "menuLink": {
+  "message": "Save link to En-Trama"
+ },
+ "menuImage": {
+  "message": "Save image to En-Trama"
+ },
+ "menuMedia": {
+  "message": "Save video or audio to En-Trama"
+ },
+ "menuPage": {
+  "message": "Save page to En-Trama"
+ },
+ "saved": {
+  "message": "Saved to En-Trama"
+ },
+ "waiting": {
+  "message": "Saved. It will arrive when En-Trama is open."
+ },
+ "failed": {
+  "message": "Could not save this"
+ },
+ "undo": {
+  "message": "Undo"
+ },
+ "undone": {
+  "message": "Removed"
+ },
+ "connected": {
+  "message": "Connected to En-Trama Studio"
+ },
+ "closed": {
+  "message": "En-Trama Studio is closed. What you save waits here."
+ },
+ "queue": {
+  "message": "Waiting:"
+ },
+ "title": {
+  "message": "Title"
+ },
+ "note": {
+  "message": "Your note"
+ },
+ "notePlaceholder": {
+  "message": "Why does it matter?"
+ },
+ "into": {
+  "message": "Save into"
+ },
+ "library": {
+  "message": "My Library"
+ },
+ "savePage": {
+  "message": "Save this page"
+ },
+ "cannot": {
+  "message": "This page cannot be saved."
+ },
+ "whenSelect": {
+  "message": "When I select text"
+ },
+ "button": {
+  "message": "Show a button"
+ },
+ "auto": {
+  "message": "Save it"
+ },
+ "off": {
+  "message": "Do nothing"
+ },
+ "autoNote": {
+  "message": "Everything you select on any page is saved. Text boxes are skipped."
+ }
+}

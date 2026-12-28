@@ -1,0 +1,89 @@
+{
+ "name": {
+  "message": "Clipper de En-Trama"
+ },
+ "description": {
+  "message": "Guarda texto seleccionado, enlaces, imágenes, videos y páginas en En-Trama Studio, en tu equipo."
+ },
+ "command": {
+  "message": "Guardar la selección, o la página si no hay nada seleccionado"
+ },
+ "save": {
+  "message": "Guardar en En-Trama"
+ },
+ "menuText": {
+  "message": "Guardar selección en En-Trama"
+ },
+ "menuLink": {
+  "message": "Guardar enlace en En-Trama"
+ },
+ "menuImage": {
+  "message": "Guardar imagen en En-Trama"
+ },
+ "menuMedia": {
+  "message": "Guardar video o audio en En-Trama"
+ },
+ "menuPage": {
+  "message": "Guardar página en En-Trama"
+ },
+ "saved": {
+  "message": "Guardado en En-Trama"
+ },
+ "waiting": {
+  "message": "Guardado. Llegará cuando abras En-Trama."
+ },
+ "failed": {
+  "message": "No se pudo guardar"
+ },
+ "undo": {
+  "message": "Deshacer"
+ },
+ "undone": {
+  "message": "Quitado"
+ },
+ "connected": {
+  "message": "Conectado a En-Trama Studio"
+ },
+ "closed": {
+  "message": "En-Trama Studio está cerrado. Lo que guardes espera aquí."
+ },
+ "queue": {
+  "message": "En espera:"
+ },
+ "title": {
+  "message": "Título"
+ },
+ "note": {
+  "message": "Tu nota"
+ },
+ "notePlaceholder": {
+  "message": "¿Por qué importa?"
+ },
+ "into": {
+  "message": "Guardar en"
+ },
+ "library": {
+  "message": "Mi biblioteca"
+ },
+ "savePage": {
+  "message": "Guardar esta página"
+ },
+ "cannot": {
+  "message": "Esta página no se puede guardar."
+ },
+ "whenSelect": {
+  "message": "Cuando selecciono texto"
+ },
+ "button": {
+  "message": "Mostrar un botón"
+ },
+ "auto": {
+  "message": "Guardarlo"
+ },
+ "off": {
+  "message": "No hacer nada"
+ },
+ "autoNote": {
+  "message": "Se guarda todo lo que selecciones en cualquier página, excepto en cuadros de texto."
+ }
+}

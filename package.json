@@ -1,0 +1,36 @@
+{
+  "name": "en-trama-studio",
+  "version": "1.7.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "tsc --noEmit",
+    "test": "node --test tests/store.test.js tests/link.test.js tests/thumbnails.test.js",
+    "desktop": "next build && electron .",
+    "test:desktop": "node tests/desktop.js",
+    "test:browser": "node tests/browser.js",
+    "dist:win": "next build && electron-builder --win --publish never",
+    "dist:win:test": "next build && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "next build && electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
+    "lucide-react": "^0.468.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.7.3"
+  },
+  "main": "electron/main.js",
+  "description": "A local library for references, projects and the links between them.",
+  "author": "En-Trama Studio"
+}

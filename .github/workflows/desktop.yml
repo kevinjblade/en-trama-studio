@@ -1,0 +1,53 @@
+name: Desktop builds
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      # Settings > Secrets and variables > Actions > Variables. Copy them from Partner Center > Product identity.
+      STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME || 'EnTrama.Studio.Test' }}
+      STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER || 'CN=EnTramaTest' }}
+      STORE_PUBLISHER_NAME: ${{ vars.STORE_PUBLISHER_NAME || 'En-Trama Studio' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:desktop
+      - run: npx electron-builder --win appx nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            release/*.appx
+            release/*.exe
+  mac:
+    runs-on: macos-latest
+    env:
+      # Settings > Secrets and variables > Actions > Secrets. Without them the build is unsigned, for testing only.
+      CSC_LINK: ${{ secrets.MAC_CERTIFICATE }}
+      CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:desktop
+      - run: npx electron-builder --mac --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: release/*.dmg

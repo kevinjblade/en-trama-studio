@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "description": "__MSG_description__",
+  "version": "1.1.0",
+  "default_locale": "en",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtZcBEXMOcR86hPs/NLeRIUv4jT2OSpX3dUjEqoH8C4E/B+6gyLriTJ66KMkkpfGyc9pvCIibuXanBYdfLXTbec15A8MUyDsGWqG2EM1NJFYM1hkq92U7mRej3R5FDyGY0ZHB4yJo0Gh9ucRflFvL8Rw500VC5Lh6TURJLAsF7fpwLSwmJRuA4+lNvrT1J7jZzpPHYqldXy0y/NXbqTUYI5Y94bPnjoP6eRaT9DD2W3ZCm7PSOUaV3HrNd2YzDzRkDYASQc3TFoMB5vgK4PDEX740dDbziD7ffYF6TxBhvbj9GQZB/c5oYAFoAM/qiul1/SL8UiB17VAJGQ1VncH+KwIDAQAB",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "__MSG_name__" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": true }
+  ],
+  "commands": {
+    "save": { "suggested_key": { "default": "Alt+Shift+S" }, "description": "__MSG_command__" }
+  },
+  "permissions": ["alarms", "contextMenus", "scripting", "storage", "unlimitedStorage"],
+  "host_permissions": ["http://*/*", "https://*/*"]
+}

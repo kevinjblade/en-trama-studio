@@ -1,0 +1,452 @@
+{
+ "references": [
+  {
+   "id": "showcase-ref-01",
+   "image": "/art/samples/1.jpg",
+   "title": "Listening at the Tidal Edge",
+   "url": "",
+   "type": "audio",
+   "description": "A sample field recording documenting the shifting acoustic textures of a rocky shoreline at low tide.",
+   "notes": "Compare the long pauses with the sudden bursts of gull calls. What changes as the water returns?",
+   "tags": [
+    "field recording",
+    "coast",
+    "soundscape"
+   ],
+   "projectIds": [
+    "showcase-project-coast"
+   ],
+   "collectionIds": [
+    "showcase-collection-listening"
+   ],
+   "favorite": true,
+   "createdAt": "2026-11-25T14:20:00.000Z",
+   "author": "Mara Rivera (sample contributor)",
+   "source": "En-Trama Field Archive"
+  },
+  {
+   "id": "showcase-ref-02",
+   "image": "/art/samples/2.jpg",
+   "title": "A Small Atlas of Urban Birds",
+   "url": "",
+   "type": "publication",
+   "description": "An illustrated sample guide to noticing bird routes, pauses, and nesting sites in the everyday city.",
+   "notes": "Useful visual language for translating observations into a shared neighborhood map.",
+   "tags": [
+    "urban ecology",
+    "mapping",
+    "birds"
+   ],
+   "projectIds": [
+    "showcase-project-birds",
+    "showcase-project-atlas"
+   ],
+   "collectionIds": [
+    "showcase-collection-urban"
+   ],
+   "favorite": true,
+   "createdAt": "2026-11-24T10:05:00.000Z",
+   "author": "Nico Tan (sample contributor)",
+   "source": "Field Notes Press · Demo"
+  },
+  {
+   "id": "showcase-ref-03",
+   "image": "/art/samples/3.jpg",
+   "title": "The Listening Walk: route notes, 08:15",
+   "url": "",
+   "type": "article",
+   "description": "A sample observation log following a canal path from the market to the old rail bridge.",
+   "notes": "Keep the three listening stops; they reveal a useful shift from human activity to habitat.",
+   "tags": [
+    "walking method",
+    "observation",
+    "city"
+   ],
+   "projectIds": [
+    "showcase-project-birds"
+   ],
+   "collectionIds": [
+    "showcase-collection-listening",
+    "showcase-collection-urban"
+   ],
+   "favorite": false,
+   "createdAt": "2026-11-23T08:15:00.000Z",
+   "author": "Inez Okafor (sample contributor)",
+   "source": "Canal Corridor Study · Demo"
+  },
+  {
+   "id": "showcase-ref-04",
+   "image": "/art/samples/4.jpg",
+   "title": "Salt, Wind, and Memory — Material Study",
+   "url": "",
+   "type": "image",
+   "description": "A sample visual study pairing salt-crystal textures with annotated notes from a windy beach transect.",
+   "notes": "Could inform the material palette for the shoreline installation. Check how the annotations sit beside the image.",
+   "tags": [
+    "material culture",
+    "salt",
+    "visual research"
+   ],
+   "projectIds": [
+    "showcase-project-coast",
+    "showcase-project-atlas"
+   ],
+   "collectionIds": [
+    "showcase-collection-listening"
+   ],
+   "favorite": false,
+   "createdAt": "2026-11-22T16:40:00.000Z",
+   "author": "Sol Kim (sample contributor)",
+   "source": "Coastal Materials Lab · Demo"
+  },
+  {
+   "id": "showcase-ref-05",
+   "image": "/art/samples/5.jpg",
+   "title": "The Quiet Hour: a neighborhood sound diary",
+   "url": "",
+   "type": "video",
+   "description": "A short sample film tracing dawn sounds across a residential block as shops and streets begin to wake.",
+   "notes": "Notice the recurring metal gate sound. It might work as an anchor in the final sound map.",
+   "tags": [
+    "sound diary",
+    "dawn",
+    "documentary"
+   ],
+   "projectIds": [
+    "showcase-project-birds"
+   ],
+   "collectionIds": [
+    "showcase-collection-urban"
+   ],
+   "favorite": true,
+   "createdAt": "2026-11-21T06:30:00.000Z",
+   "author": "Ari Bennett (sample contributor)",
+   "source": "Neighborhood Listening Lab · Demo"
+  },
+  {
+   "id": "showcase-ref-06",
+   "image": "/art/samples/6.jpg",
+   "title": "Tidal Calendar: a community observation sheet",
+   "url": "",
+   "type": "pdf",
+   "description": "A sample printable calendar for recording tides, weather, access, and small ecological changes over time.",
+   "notes": "Adapt the date and weather fields for the next group field visit.",
+   "tags": [
+    "community science",
+    "tides",
+    "toolkit"
+   ],
+   "projectIds": [
+    "showcase-project-coast"
+   ],
+   "collectionIds": [
+    "showcase-collection-listening"
+   ],
+   "favorite": false,
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "author": "En-Trama Studio (sample)",
+   "source": "Workshop Toolkit · Demo"
+  },
+  {
+   "id": "showcase-ref-07",
+   "image": "/art/samples/7.jpg",
+   "title": "Moss on Concrete: a micro-habitat sketchbook",
+   "url": "",
+   "type": "website",
+   "description": "A sample visual notebook documenting the tiny ecologies growing along walls, curbs, and shaded steps.",
+   "notes": "The close-up / street-level pairing could become a useful format for the living atlas.",
+   "tags": [
+    "micro-habitat",
+    "sketchbook",
+    "biodiversity"
+   ],
+   "projectIds": [
+    "showcase-project-atlas"
+   ],
+   "collectionIds": [
+    "showcase-collection-urban"
+   ],
+   "favorite": false,
+   "createdAt": "2026-11-18T09:10:00.000Z",
+   "author": "Jules Park (sample contributor)",
+   "source": "Living Atlas Notebook · Demo"
+  },
+  {
+   "id": "showcase-ref-08",
+   "image": "/art/samples/8.jpg",
+   "title": "Listening as a Shared Research Method",
+   "url": "",
+   "type": "article",
+   "description": "A sample methods note on slowing down, comparing observations, and making room for different forms of attention.",
+   "notes": "Potential framing text for the project introduction; pair with a short group listening exercise.",
+   "tags": [
+    "methods",
+    "collaboration",
+    "care"
+   ],
+   "projectIds": [
+    "showcase-project-coast",
+    "showcase-project-birds"
+   ],
+   "collectionIds": [
+    "showcase-collection-listening"
+   ],
+   "favorite": true,
+   "createdAt": "2026-11-17T13:25:00.000Z",
+   "author": "R. Alvarez (sample contributor)",
+   "source": "Methods Exchange · Demo"
+  },
+  {
+   "id": "showcase-ref-09",
+   "image": "/art/samples/9.jpg",
+   "title": "Edges of the City: a layered field map",
+   "url": "",
+   "type": "other",
+   "description": "A sample map prototype combining waterways, informal paths, shade, and reported wildlife sightings.",
+   "notes": "Try a layer for seasonal change before deciding what belongs in the public-facing atlas.",
+   "tags": [
+    "cartography",
+    "infrastructure",
+    "place"
+   ],
+   "projectIds": [
+    "showcase-project-atlas"
+   ],
+   "collectionIds": [
+    "showcase-collection-urban"
+   ],
+   "favorite": false,
+   "createdAt": "2026-11-15T11:45:00.000Z",
+   "author": "En-Trama Working Group (sample)",
+   "source": "Living Atlas Working File · Demo"
+  }
+ ],
+ "projects": [
+  {
+   "id": "showcase-project-coast",
+   "name": "Listening at the Waterline",
+   "description": "An interdisciplinary study of coastal sound, tidal rhythms, and the stories people attach to changing shorelines.",
+   "discipline": "Sound art + coastal ecology",
+   "status": "Active",
+   "createdAt": "2026-11-10T09:00:00.000Z"
+  },
+  {
+   "id": "showcase-project-birds",
+   "name": "Bird Routes / Human Routes",
+   "description": "Tracing how urban birds and residents share paths, pauses, and overlooked pockets of habitat.",
+   "discipline": "Urban ecology + ethnography",
+   "status": "Active",
+   "createdAt": "2026-11-06T09:00:00.000Z"
+  },
+  {
+   "id": "showcase-project-atlas",
+   "name": "A Living Atlas of Small Ecologies",
+   "description": "A collaborative visual index of the minute ecologies that persist in the built environment.",
+   "discipline": "Visual research + public humanities",
+   "status": "On hold",
+   "createdAt": "2026-10-29T09:00:00.000Z"
+  }
+ ],
+ "collections": [
+  {
+   "id": "showcase-collection-listening",
+   "name": "Practices of Listening",
+   "description": "Field methods, sound fragments, and prompts for listening with care.",
+   "referenceIds": [
+    "showcase-ref-01",
+    "showcase-ref-03",
+    "showcase-ref-04",
+    "showcase-ref-06",
+    "showcase-ref-08"
+   ],
+   "createdAt": "2026-11-12T09:00:00.000Z"
+  },
+  {
+   "id": "showcase-collection-urban",
+   "name": "Urban Nature, Up Close",
+   "description": "Small habitats and shared city routes, gathered from several points of view.",
+   "referenceIds": [
+    "showcase-ref-02",
+    "showcase-ref-03",
+    "showcase-ref-05",
+    "showcase-ref-07",
+    "showcase-ref-09"
+   ],
+   "createdAt": "2026-11-09T09:00:00.000Z"
+  }
+ ],
+ "canvases": [
+  {
+   "id": "showcase-canvas-shore",
+   "name": "Shoreline field notes",
+   "projectId": "showcase-project-coast"
+  },
+  {
+   "id": "showcase-canvas-routes",
+   "name": "Dawn routes",
+   "projectId": "showcase-project-birds"
+  }
+ ],
+ "nodes": [
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-node-01",
+   "x": 40,
+   "y": 40,
+   "title": "Tidal rhythm",
+   "kind": "concept",
+   "body": "Daily change as a shared clock for people and more-than-human life."
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-node-02",
+   "x": 40,
+   "y": 350,
+   "title": "Who gets heard?",
+   "kind": "question",
+   "body": "Whose observations shape the shoreline story?"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-node-03",
+   "x": 320,
+   "y": 350,
+   "title": "Listening stations",
+   "kind": "note",
+   "body": "Three stops, ten minutes each; compare at low and rising tide."
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-node-04",
+   "x": 180,
+   "y": 564,
+   "title": "Shared field log",
+   "kind": "concept",
+   "body": "Pair a sound note with weather, access, and place memory."
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-node-05",
+   "x": 600,
+   "y": 350,
+   "title": "A living map",
+   "kind": "question",
+   "body": "How can the atlas stay open to new contributors?"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-node-06",
+   "x": 364,
+   "y": 778,
+   "title": "A shared log lets more people shape the shoreline record",
+   "kind": "conclusion",
+   "confidence": "tentative",
+   "body": "Neighbours and researchers record the same three stops, so the story no longer depends on one listener [1]. Fixed stops make the notes comparable [2].",
+   "open": "Will people keep recording once the first month is over?"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-node-09",
+   "x": 320,
+   "y": 40,
+   "title": "Listening at the Tidal Edge",
+   "kind": "reference",
+   "referenceId": "showcase-ref-01"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-node-10",
+   "x": 600,
+   "y": 40,
+   "title": "Tidal Calendar: a community observation sheet",
+   "kind": "reference",
+   "referenceId": "showcase-ref-06"
+  },
+  {
+   "canvasId": "showcase-canvas-routes",
+   "id": "showcase-node-07",
+   "x": 40,
+   "y": 40,
+   "title": "The Listening Walk: route notes, 08:15",
+   "kind": "reference",
+   "referenceId": "showcase-ref-03"
+  },
+  {
+   "canvasId": "showcase-canvas-routes",
+   "id": "showcase-node-08",
+   "x": 40,
+   "y": 350,
+   "title": "Do quiet streets hold more birds?",
+   "kind": "question",
+   "body": "Compare the same hour on market days and rest days."
+  }
+ ],
+ "edges": [
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-edge-01",
+   "from": "showcase-node-01",
+   "to": "showcase-node-02",
+   "label": "raises"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-edge-02",
+   "from": "showcase-node-02",
+   "to": "showcase-node-04",
+   "label": "shapes"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-edge-03",
+   "from": "showcase-node-03",
+   "to": "showcase-node-04",
+   "label": "feeds into"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-edge-05",
+   "from": "showcase-node-04",
+   "to": "showcase-node-06",
+   "label": "supports",
+   "stance": "supports"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-edge-06",
+   "from": "showcase-node-03",
+   "to": "showcase-node-06",
+   "label": "supports",
+   "stance": "supports"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-edge-07",
+   "from": "showcase-node-05",
+   "to": "showcase-node-06",
+   "label": "challenges",
+   "stance": "challenges"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-edge-09",
+   "from": "showcase-node-09",
+   "to": "showcase-node-03",
+   "label": "suggests"
+  },
+  {
+   "canvasId": "showcase-canvas-shore",
+   "id": "showcase-edge-10",
+   "from": "showcase-node-10",
+   "to": "showcase-node-05",
+   "label": "raises"
+  },
+  {
+   "canvasId": "showcase-canvas-routes",
+   "id": "showcase-edge-08",
+   "from": "showcase-node-07",
+   "to": "showcase-node-08",
+   "label": "raises"
+  }
+ ]
+}
