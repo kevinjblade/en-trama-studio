@@ -29,6 +29,7 @@ export type Bridge = {
   /** Gives back the memory of pictures that are no longer on the page. */
   letGo: () => void;
   thumbnail: (wanted: { url?: string; file?: string; how?: "site" | "page" }) => Promise<{ type: string; bytes: Uint8Array } | null>;
+  about: (url: string) => Promise<{ title: string; author: string } | null>;
   openFile: (stored: string) => Promise<boolean>;
   saveBoard: (name: string, kind: "png" | "html", bytes: Uint8Array) => Promise<boolean>;
   saveDocument: (name: string, text: string) => Promise<boolean>;

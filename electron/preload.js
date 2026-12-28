@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld("entrama", {
   storage: (free) => ipcRenderer.invoke("storage", free === true),
   letGo: () => webFrame.clearCache(),
   thumbnail: (wanted) => ipcRenderer.invoke("thumbnail", wanted),
+  about: (url) => ipcRenderer.invoke("about", url),
   openFile: (stored) => ipcRenderer.invoke("open-file", stored),
   saveBoard: (name, kind, bytes) => ipcRenderer.invoke("save-board", { name, kind, bytes }),
   saveDocument: (name, text) => ipcRenderer.invoke("save-document", { name, text }),

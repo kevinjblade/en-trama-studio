@@ -36,6 +36,7 @@ import {
   type SaveState,
 } from "@/lib/storage";
 import { ask } from "@/lib/ask";
+import { aboutFilm, filmOf } from "@/lib/film";
 import { matches } from "@/lib/find";
 import { referencesOn, since, type Span } from "@/lib/board";
 import { usePreviews, useThumbnails, withSamplePictures } from "@/lib/thumbnails";
@@ -368,6 +369,13 @@ function Workspace({
   const [dropping, setDropping] = useState(false);
   async function add(files: File[], capture?: Capture, spot?: { x: number; y: number }) {
     const place = dropPoint.current?.(spot) || undefined;
+    const address = capture?.url;
+    if (capture && address && filmOf(address)) {
+      capture = { ...capture, type: "video" };
+      // Turning thumbnails off means that the app visits no links on its own.
+      const about = !capture.title && thumbnails && (await aboutFilm(address));
+      capture = { ...capture, title: capture.title || (about && about.title) || `Video, ${filmOf(address)!.site}`, author: (about && about.author) || "" };
+    }
     const list: Reference[] = capture ? [toReference(capture)] : [];
     let missed = 0;
     if (files.length) notify(L("Adding files…", "Añadiendo archivos…"));
@@ -1365,6 +1373,7 @@ function Workspace({
                   setData={setData}
                   notify={notify}
                   addFiles={(files) => void add(files)}
+                  addLink={(url) => void add([], { id: id(), kind: "link", type: "website", url })}
                 />
               )}
               {page === "Connections" &&

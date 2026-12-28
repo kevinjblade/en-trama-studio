@@ -1,5 +1,6 @@
 import { inside, referenceOf } from "./board";
 import { shorten } from "./capture";
+import { filmOf, watchable, type Film } from "./film";
 import { sizeOf } from "./pictures";
 import type { AppData, BoardNode, CanvasRecord, Piece, Reference } from "./types";
 
@@ -9,10 +10,10 @@ export const looks = ["cloth", "wall", "page", "darkroom"] as const;
 export const blankPiece: Piece = { look: "cloth", format: "wide", medium: "", intent: "", palette: [] };
 export const COLOURS = 8;
 
-export type Shape = "picture" | "sound" | "words" | "slip";
+export type Shape = "picture" | "film" | "sound" | "words" | "slip";
 /** Every item keeps its proportions, so making it larger also makes its words larger. */
-const BASE = { picture: 360, sound: 420, words: 300, slip: 260 };
-const LARGEST = { picture: Infinity, sound: 460, words: 400, slip: 320 };
+const BASE = { picture: 360, film: 360, sound: 420, words: 300, slip: 260 };
+const LARGEST = { picture: Infinity, film: 720, sound: 460, words: 400, slip: 320 };
 const LEAST = 90;
 const EDGE = 48;
 const GAP = 34;
@@ -23,6 +24,8 @@ export type Item = {
   shape: Shape;
   reference?: Reference;
   text: string;
+  /** Set when the item can be watched. `file:` stands for a video file of the person's own. */
+  film?: Film;
   x: number;
   y: number;
   w: number;
@@ -33,10 +36,16 @@ export type Item = {
 
 export const isPiece = (b: CanvasRecord): b is CanvasRecord & { piece: Piece } => !!b.piece;
 
+function watchOf(r?: Reference): Film | null {
+  if (!r || r.type === "passage" || r.type === "image") return null;
+  if (r.type === "video" && watchable(r.file)) return { src: "file:", link: "", site: "Video", wide: true };
+  return filmOf(r.url);
+}
 function shapeOf(r?: Reference): Shape {
   if (!r) return "slip";
   if (r.type === "audio" && r.file) return "sound";
   if (r.image) return "picture";
+  if (watchOf(r)) return "film";
   return r.type === "passage" ? "words" : "slip";
 }
 export function wordsOf(n: BoardNode, r?: Reference) {
@@ -65,11 +74,12 @@ function ratioOf(shape: Shape, r: Reference | undefined, text: string) {
     const size = sizeOf(r!.image!);
     return size ? size[1] / size[0] : 0.72;
   }
+  if (shape === "film") return 0.5625;
   if (shape === "sound") return 0.31;
   const [width, em] = [BASE[shape], emOf(shape, BASE[shape])];
   return ((lines(text, em, width - em * 2.4) + (r && shape === "slip" ? 1 : 0)) * em * 1.35 + em * 1.9) / width;
 }
-const emOf = (shape: Shape, w: number) => w / { picture: 18, sound: 22, words: 13, slip: 13 }[shape];
+const emOf = (shape: Shape, w: number) => w / { picture: 18, film: 18, sound: 22, words: 13, slip: 13 }[shape];
 
 const measured = (data: AppData, n: BoardNode) => {
   const reference = referenceOf(data, n);
@@ -81,7 +91,7 @@ export function itemsOf(data: AppData, board: CanvasRecord): Item[] {
   return inside(data, board.id).map((node) => {
     const { reference, shape, text, ratio } = measured(data, node);
     const w = node.w || BASE[shape];
-    return { key: node.id, node, shape, reference, text, x: node.x, y: node.y, w, h: w * ratio, em: emOf(shape, w) };
+    return { key: node.id, node, shape, reference, film: watchOf(reference) || undefined, text, x: node.x, y: node.y, w, h: w * ratio, em: emOf(shape, w) };
   });
 }
 
@@ -154,7 +164,7 @@ export function arrangePiece(data: AppData, id: string): AppData {
       return [i, ...under.map((k) => items.find((x) => x.key === k)!)];
     });
   for (const i of items) if (i.shape === "sound" && !used.has(i.key)) stacks.push([i]);
-  const lead = stacks.find(([i]) => i.shape === "picture");
+  const lead = stacks.find(([i]) => i.shape === "picture") || stacks.find(([i]) => i.shape === "film");
   const rest = stacks.filter((s) => s !== lead);
 
   // Every number of columns is tried, and the one that leaves the least bare sheet wins.

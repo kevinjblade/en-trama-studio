@@ -11,6 +11,10 @@ export const pieceCss = `
 .artboard .item > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .artboard .picture { box-shadow: 0 2px 5px #00000030, 0 12px 26px #00000024; }
 .artboard .number { position: absolute; left: 0; bottom: 0; min-width: 24px; padding: 2px 6px; font-size: 14px; font-style: normal; font-weight: 600; text-align: center; background: var(--paper); color: var(--ink); }
+.artboard .film { display: flex; flex-direction: column; justify-content: flex-end; padding: .9em 1em; background: #1b1a17; color: #f6f3ec; }
+.artboard .film > span { max-height: 2.7em; overflow: hidden; font-weight: 600; }
+.artboard .film > small { color: inherit; font-size: .8em; opacity: .8; }
+.artboard .film .number { left: auto; right: 0; }
 .artboard .slip, .artboard .words { display: flex; flex-direction: column; justify-content: center; padding: .95em 1.2em; background: var(--paper); box-shadow: 0 1px 4px #00000030; }
 .artboard .slip small { color: var(--soft); font-size: .74em; }
 .artboard .words { font-weight: 560; }
@@ -31,6 +35,13 @@ export const pieceCss = `
 .artboard .play .stop, .artboard .play[data-on] .go { display: none; }
 .artboard .play[data-on] .stop { display: block; }
 .artboard .picture > .play { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; box-shadow: 0 0 0 3px #ffffffd9; }
+.artboard .item > .roll { position: absolute; inset: 0; margin: auto; width: 3.9em; height: 3.9em; right: 0; bottom: 0; background: #1b1a17e0; color: #fff; box-shadow: 0 0 0 3px #ffffffd9; }
+.artboard .film > .roll { margin-top: 12%; }
+.theatre { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: #100f0df2; color: #f6f3ec; font: 15px/1.4 "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif; }
+.theatre > :is(iframe, video) { width: min(100%, 1180px, calc((100vh - 120px) * var(--shape))); aspect-ratio: var(--shape); border: 0; background: #000; }
+.theatre > p { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 22px; margin: 0; }
+.theatre a { color: inherit; }
+.theatre button { padding: 8px 16px; border: 1px solid currentColor; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .artboard .item[data-play] { cursor: pointer; }
 .artboard .item[data-on], .artboard .item:has(> .play[data-on]) { outline: 4px solid var(--sound); outline-offset: 4px; }
 .artboard .ties { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--cord); stroke-width: 4.5; stroke-linecap: round; }
@@ -73,6 +84,7 @@ export const pieceCss = `
 .artboard[data-look="darkroom"] .number { background: #161412; }
 .artboard[data-look="darkroom"] .play { color: #161412; }
 .artboard[data-look="darkroom"] .picture > .play { box-shadow: 0 0 0 3px #161412; }
-.artboard.printed .picture > .play { display: none; }
+.artboard[data-look="darkroom"] .item > .roll { color: #fff; }
+.artboard.printed .picture > .play:not(.roll) { display: none; }
 .artboard.printed .strung.past { clip-path: none; }
 `;

@@ -74,7 +74,7 @@ export async function asPicture(live: HTMLElement, scale = 2): Promise<Blob> {
   return blob;
 }
 
-/** Sounds over this size would make a page too heavy to send or open. */
+/** Sounds and videos over this size would make a page too heavy to send or open. */
 export const HEAVIEST = 25 * 1024 * 1024;
 /** One page with everything inside it, sounds too. It opens in any browser, without the app or a connection. */
 export async function asPage(live: HTMLElement, name: string, lang: string, sounds: { id: string; url: string }[]) {
@@ -92,6 +92,7 @@ export async function asPage(live: HTMLElement, name: string, lang: string, soun
     }
   }
   const has = (el: Element) => (el.getAttribute("data-play") || "").split(" ").filter((id) => kept[id]);
+  sheet.querySelectorAll('[data-film^="file:"]').forEach((el) => kept[el.getAttribute("data-film")!.slice(5)] || el.remove());
   sheet.querySelectorAll("[data-play]").forEach((el) => {
     const ids = has(el);
     if (!ids.length) return el.remove();
@@ -122,8 +123,8 @@ ${title.outerHTML}
 <style>${await typeface()}
 body { margin: 0; background: ${back}; }
 .artboard { margin: 0 auto; }
-.artboard .item[data-on] .go { display: none; }
-.artboard .item[data-on] .stop { display: block; }
+.artboard .item[data-on] [data-on] .go, .artboard .item[data-on] span.play .go { display: none; }
+.artboard .item[data-on] span.play .stop { display: block; }
 ${pieceCss}</style>
 </head>
 <body>

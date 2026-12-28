@@ -76,10 +76,13 @@ lib/piece.ts            sizes, places, arranging, and how cords run
 lib/piece-css.ts        the four looks; the app and every saved board use this same text
 lib/sound.ts            loudness of a sound, and `playable`, which a saved page carries as text
 lib/colours.ts          the palette, taken from the pictures
+lib/film.ts             which links are videos, and the address of each site's player
 lib/save-board.ts       the PNG and the HTML page
 lib/example-piece.ts    the example, with pictures made with AI and sounds made with code
 lib/browser-files.ts    added files, when the interface runs in a web browser
 ```
+
+Videos from YouTube, Vimeo, Instagram and TikTok open in the site's own player, over the sheet, only after play is pressed. `electron/main.js` lists the allowed players and sends the app's address as the referrer, which YouTube requires. In a page opened straight from a file YouTube refuses to play, so there it opens in a new tab.
 
 Pieces are stored as canvases with a `piece` field, new in version 1.8.0.
 

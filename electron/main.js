@@ -10,6 +10,8 @@ const { createSpace } = require("./space.js");
 
 const ORIGIN = "app://entrama";
 const pages = path.join(__dirname, "..", "out");
+// Players of the video sites, opened only when the person presses play.
+const PLAYERS = ["https://www.youtube-nocookie.com", "https://player.vimeo.com", "https://www.instagram.com", "https://www.tiktok.com"];
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'", // Next.js static export starts from inline scripts
@@ -20,7 +22,7 @@ const CSP = [
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
-  "frame-src 'none'",
+  `frame-src ${PLAYERS.join(" ")}`,
 ].join("; ");
 
 // A fixed, standard scheme keeps preferences attached to the app across updates.
@@ -155,7 +157,12 @@ else {
     ).catch((error) => console.error("Extension copy failed:", error.message));
     let tidied = false;
     protocol.handle("app", serve);
-    session.defaultSession.setPermissionRequestHandler((_contents, _permission, allow) => allow(false));
+    session.defaultSession.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === "fullscreen")); // for videos
+    // YouTube plays only for apps that say who they are, by an address made from their ID.
+    session.defaultSession.webRequest.onBeforeSendHeaders({ urls: PLAYERS.map((p) => `${p}/*`) }, ({ requestHeaders }, done) => {
+      const named = Object.keys(requestHeaders).some((k) => k.toLowerCase() === "referer" && requestHeaders[k]);
+      done({ requestHeaders: named ? requestHeaders : { ...requestHeaders, Referer: "https://com.entrama.studio/" } });
+    });
     ipcMain.on("version", (event) => (event.returnValue = app.getVersion()));
     handle("load", async () => {
       const loaded = await store.load();
@@ -190,6 +197,7 @@ else {
         return null; // offline, gone, or refused: the app tries again another day
       }
     });
+    handle("about", (url) => thumbnails.about(url).catch(() => null));
     handle("open-file", async (stored) => {
       const file = files.resolve(stored);
       if (!file) return false;

@@ -13,6 +13,14 @@ const VIEWER = "#toolbar=0&navpanes=0&view=FitH";
 const FILMS = new Set([".mp4", ".webm", ".m4v", ".mov"]);
 const STILLS = { ".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp", ".avif": "avif", ".bmp": "bmp" };
 
+const youtubeAbout = "https://www.youtube.com/oembed?format=json&url=";
+const ABOUT = {
+  "youtube.com": youtubeAbout,
+  "youtu.be": youtubeAbout,
+  "vimeo.com": "https://vimeo.com/api/oembed.json?url=",
+  "tiktok.com": "https://www.tiktok.com/oembed?url=",
+};
+
 const web = (url) => typeof url === "string" && /^https?:\/\//i.test(url) && URL.canParse(url);
 
 /** Addresses on this computer or the local network. A public page has no business sending us there. */
@@ -165,6 +173,15 @@ function createThumbnails() {
     }
   }
 
+  /** What a video site tells anyone who embeds one of its videos. */
+  async function about(url) {
+    const site = web(url) && Object.keys(ABOUT).find((s) => new RegExp(`(^|\\.)${s.replace(".", "\\.")}$`).test(new URL(url).hostname));
+    const page = site && (await read(ABOUT[site] + encodeURIComponent(url), PAGE, "application/json"));
+    if (!page) return null;
+    const { title, author_name } = JSON.parse(page.bytes.toString("utf8"));
+    return { title: String(title || "").slice(0, 300), author: String(author_name || "").slice(0, 200) };
+  }
+
   async function find({ url, how }) {
     if (!web(url)) return null;
     asked.add(new URL(url).host);
@@ -179,6 +196,6 @@ function createThumbnails() {
     if (FILMS.has(kind)) return fromScreen(`${pathToFileURL(path.join(__dirname, "film.html"))}#${encodeURIComponent(address)}`);
     return null;
   }
-  return { find, ofFile };
+  return { find, ofFile, about };
 }
 module.exports = { createThumbnails, pictureIn, local, youtube };

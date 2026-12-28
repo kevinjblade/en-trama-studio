@@ -931,6 +931,7 @@ const checks = {
     assert.equal(await page.locator(".ties g").count(), 4);
     await bird.click({ position: { x: 20, y: 20 } });
     const wide = await bird.evaluate((e) => e.offsetWidth);
+    await bird.evaluate((e) => e.scrollIntoView({ block: "center" })); // clear of the message in the corner
     const grip = await bird.locator(".grip").boundingBox();
     await page.mouse.move(grip.x + 8, grip.y + 8);
     await page.mouse.down();
@@ -1000,6 +1001,95 @@ const checks = {
     await app.close();
     assert.deepEqual(problems, []);
     assert.deepEqual(outside, []);
+  },
+  async "videos from sites and from the computer play over the sheet and in the saved page"() {
+    const dir = temp();
+    const out = temp();
+    const { app, page, problems } = await open(dir, "en-US", []);
+    // Stand-ins for the sites, so that the test needs no connection
+    const visited = [];
+    await page.context().route(/^https:/, (route) => {
+      visited.push(route.request().url());
+      return route.fulfill({ contentType: "text/html", body: "<title>player</title><body style='background:#0a7d32'>" });
+    });
+    await nav(page, 7);
+    await page.locator("[data-thumbnails] button").nth(1).click(); // the app itself visits nothing
+    await nav(page, 5);
+    await page.locator("[data-new-piece]").click();
+    await page.locator("dialog input[name=name]").fill("Films");
+    await page.locator("dialog .primary").click();
+    const cases = [
+      ["https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=1m5s", "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?autoplay=1&rel=0&start=65"],
+      ["youtu.be/aqz-KE-bpKQ", "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?autoplay=1&rel=0"],
+      ["https://www.youtube.com/shorts/aqz-KE-bpKQ", "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?autoplay=1&rel=0"],
+      ["https://vimeo.com/76979871/abcdef1234", "https://player.vimeo.com/video/76979871?autoplay=1&dnt=1&h=abcdef1234"],
+      ["https://www.instagram.com/someone/reel/C1a2B3c4D5e/?igsh=x", "https://www.instagram.com/reel/C1a2B3c4D5e/embed/"],
+      ["https://www.tiktok.com/@someone/video/7106594312292453675", "https://www.tiktok.com/player/v1/7106594312292453675?autoplay=1&rel=0"],
+      ["https://www.youtube.com/@someone", null],
+      ["https://example.org/watch?v=aqz-KE-bpKQ", null],
+    ];
+    let films = 0;
+    for (const [n, [typed, player]] of cases.entries()) {
+      await page.locator("[data-add-link]").click();
+      await page.locator("dialog input[name=url]").fill(typed);
+      await page.locator("dialog .primary").click();
+      await page.locator(".artboard .item").nth(n).waitFor();
+      films += player ? 1 : 0;
+      assert.equal(await page.locator(".artboard .roll").count(), films, typed);
+      if (player) assert.ok((await page.locator(".artboard .roll").evaluateAll((all) => all.map((e) => e.dataset.film))).includes(player), typed);
+    }
+    assert.deepEqual(visited, [], "nothing loads before play is pressed");
+    await page.locator('.roll[data-film*="vimeo"]').click();
+    await page.locator(".theatre iframe").waitFor();
+    await page.waitForFunction(() => document.querySelector(".theatre iframe").offsetWidth > 480);
+    await page.frameLocator(".theatre iframe").locator("body").waitFor();
+    assert.match(visited[0], /^https:\/\/player\.vimeo\.com\/video\/76979871/);
+    if (shots) await page.screenshot({ path: path.join(shots, "film-open.png") });
+    await page.locator(".theatre button").focus();
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".theatre").count(), 0);
+
+    // A video file of the person's own
+    const bytes = await page.evaluate(async () => {
+      const canvas = Object.assign(document.createElement("canvas"), { width: 320, height: 180 });
+      const pen = canvas.getContext("2d");
+      const recorder = new MediaRecorder(canvas.captureStream(20), { mimeType: "video/webm" });
+      const parts = [];
+      recorder.ondataavailable = (e) => parts.push(e.data);
+      recorder.start();
+      for (let i = 0; i < 16; i++) {
+        pen.fillStyle = `hsl(${i * 20} 70% 50%)`;
+        pen.fillRect(0, 0, 320, 180);
+        await new Promise((go) => setTimeout(go, 50));
+      }
+      await new Promise((go) => ((recorder.onstop = go), recorder.stop()));
+      return Array.from(new Uint8Array(await new Blob(parts).arrayBuffer()));
+    });
+    await page.locator("[data-piece-files]").setInputFiles({ name: "Ensayo.webm", mimeType: "video/webm", buffer: Buffer.from(bytes) });
+    const own = page.locator('.item[aria-label="Ensayo"] .roll');
+    await own.click();
+    await page.waitForFunction(() => document.querySelector(".theatre video")?.currentTime > 0);
+    await page.locator(".theatre button").click();
+    if (shots) await page.screenshot({ path: path.join(shots, "film-sheet.png") });
+
+    const file = path.join(out, "films.html");
+    await app.evaluate(({ dialog }, filePath) => void (dialog.showSaveDialog = async () => ({ canceled: false, filePath })), file);
+    await page.locator("[data-save-board]").click();
+    await page.locator("[data-save=html]").click();
+    await page.locator("[role=status]", { hasText: "Board saved" }).waitFor({ timeout: 30000 });
+    const seen = app.waitForEvent("window");
+    await app.evaluate(({ BrowserWindow }, saved) => void new BrowserWindow({ width: 1200, height: 800 }).loadFile(saved), file);
+    const board = await seen;
+    board.on("pageerror", (e) => problems.push(e.message));
+    await board.waitForLoadState();
+    assert.equal(await board.locator(".roll").count(), 7);
+    await board.locator('.roll[data-film^="file:"]').click();
+    await board.waitForFunction(() => document.querySelector(".theatre video")?.currentTime > 0);
+    await board.locator(".theatre button").click();
+    await board.locator('.roll[data-film*="tiktok"]').click();
+    await board.locator(".theatre iframe").waitFor();
+    await app.close();
+    assert.deepEqual(problems, []);
   },
 };
 (async () => {

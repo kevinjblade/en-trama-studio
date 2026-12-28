@@ -41,6 +41,7 @@ type Props = {
   notify: (msg: string, undo?: () => void) => void;
   dropPoint: RefObject<DropPoint | null>;
   addFiles: (files: File[]) => void;
+  addLink: (url: string) => void;
 };
 
 /** Artworks in progress. Each has one sheet, which can be saved as a visual board. */
@@ -294,6 +295,13 @@ function Sheet({
                   {i.shape === "slip" && i.reference && <small>{i.reference.source || t(i.reference.type)}</small>}
                 </>
               )}
+              {i.shape === "film" && (
+                <>
+                  <span>{i.text}</span>
+                  <small>{i.film!.site}</small>
+                </>
+              )}
+              {i.film && <RollButton item={i} />}
               {number > 0 && i.shape !== "sound" && <i className="number">{number}</i>}
               {i.shape !== "sound" && !!tied.length && (
                 <PlayButton ids={tied} label={`${L("Play the sound of", "Tocar el sonido de")} ${i.reference?.title || i.text}`} />
@@ -372,6 +380,29 @@ function PlayButton({ ids, label }: { ids: string[]; label: string }) {
   );
 }
 
+function RollButton({ item }: { item: Item }) {
+  const { L } = useLocale();
+  const { src, link, site, wide } = item.film!;
+  const title = item.reference!.title;
+  return (
+    <button
+      type="button"
+      className="play roll"
+      data-film={src === "file:" ? src + item.key : src}
+      data-link={link || undefined}
+      data-wide={wide || undefined}
+      data-title={title}
+      data-away={L(`Open on ${site}`, `Abrir en ${site}`)}
+      data-close={L("Close", "Cerrar")}
+      aria-label={`${L("Watch", "Ver")} ${title}`}
+    >
+      <svg className="go" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M5 2.5v15l12.5-7.5z" />
+      </svg>
+    </button>
+  );
+}
+
 /** A sound drawn as a quipu: the longer a hanging cord, the louder that moment. */
 function Strung({ item, number }: { item: Item; number: number }) {
   const { L } = useLocale();
@@ -415,7 +446,7 @@ function Strung({ item, number }: { item: Item; number: number }) {
   );
 }
 
-function Editor({ board, data, setData, open, notify, dropPoint, addFiles, remove }: Omit<Props, "select" | "selected"> & { board: Board; remove: () => void }) {
+function Editor({ board, data, setData, open, notify, dropPoint, addFiles, addLink, remove }: Omit<Props, "select" | "selected"> & { board: Board; remove: () => void }) {
   const { t, lang, L } = useLocale();
   const { piece } = board;
   const size = formats[piece.format];
@@ -426,7 +457,7 @@ function Editor({ board, data, setData, open, notify, dropPoint, addFiles, remov
   zoomNow.current = zoom;
   const [chosen, choose] = useState("");
   const [tying, tie] = useState(false);
-  const [dialog, show] = useState<"" | "details" | "refs" | "note" | "save">("");
+  const [dialog, show] = useState<"" | "details" | "refs" | "link" | "note" | "save">("");
   const [picked, pick] = useState<string[]>([]);
   const [saving, setSaving] = useState<"" | "png" | "html">("");
   const [live, setLive] = useState<{ key: string; x: number; y: number; w: number } | null>(null);
@@ -458,7 +489,7 @@ function Editor({ board, data, setData, open, notify, dropPoint, addFiles, remov
   useEffect(() => setData((d) => settlePiece(d, board.id)), [facts, piece.format]);
 
   const files = useRef(new Map<string, string>());
-  files.current = new Map(still.filter((i) => i.shape === "sound").map((i) => [i.key, fileUrl(i.reference!.file!)]));
+  files.current = new Map(still.filter((i) => i.shape === "sound" || i.film?.src === "file:").map((i) => [i.key, fileUrl(i.reference!.file!)]));
   useEffect(() => playable(sheet.current!, (key) => files.current.get(key) || ""), []);
 
   const toSheet = (x: number, y: number) => {
@@ -596,7 +627,7 @@ function Editor({ board, data, setData, open, notify, dropPoint, addFiles, remov
         show("");
         notify(
           left.length
-            ? L(`Board saved without ${left.length} sound(s) that are over 25 MB or missing.`, `Tablero guardado sin ${left.length} sonido(s) que pasan de 25 MB o faltan.`)
+            ? L(`Board saved without ${left.length} sound(s) or video(s) that are over 25 MB or missing.`, `Tablero guardado sin ${left.length} sonido(s) o video(s) que pasan de 25 MB o faltan.`)
             : L("Board saved", "Tablero guardado"),
         );
       }
@@ -643,6 +674,9 @@ function Editor({ board, data, setData, open, notify, dropPoint, addFiles, remov
               }}
             />
           </label>
+          <button data-add-link className="button secondary" onClick={() => show("link")}>
+            {L("Add video or link", "Añadir video o enlace")}
+          </button>
           <button data-add-reference className="button secondary" onClick={() => show("refs")}>
             {L("From my library", "De mi biblioteca")}
           </button>
@@ -743,7 +777,7 @@ function Editor({ board, data, setData, open, notify, dropPoint, addFiles, remov
             </button>
           )}
         />
-        {!items.length && <p className="stand-empty">{L("Drop pictures, sounds, links or text here.", "Suelta aquí imágenes, sonidos, enlaces o texto.")}</p>}
+        {!items.length && <p className="stand-empty">{L("Drop pictures, sounds, videos, links or text here.", "Suelta aquí imágenes, sonidos, videos, enlaces o texto.")}</p>}
       </div>
       {dialog === "details" && (
         <PieceForm
@@ -755,6 +789,35 @@ function Editor({ board, data, setData, open, notify, dropPoint, addFiles, remov
             show("");
           }}
         />
+      )}
+      {dialog === "link" && (
+        <Modal title={L("Add video or link", "Añadir video o enlace")} onClose={() => show("")}>
+          <form
+            className="modal-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const typed = String(new FormData(e.currentTarget).get("url")).trim();
+              const url = /^https?:/i.test(typed) ? typed : `https://${typed}`;
+              if (!URL.canParse(url) || !new URL(url).hostname.includes(".")) return notify(L("This is not a web address.", "Esto no es una dirección web."));
+              addLink(url);
+              show("");
+            }}
+          >
+            <label>
+              {L("Web address", "Dirección web")}
+              <input name="url" required autoFocus inputMode="url" placeholder="https://" />
+            </label>
+            <p>
+              {L(
+                "YouTube, Vimeo, Instagram and TikTok videos play here, with a connection. Private ones may not. Other links are kept as a picture of the page.",
+                "Los videos de YouTube, Vimeo, Instagram y TikTok se ven aquí, con conexión. Los privados quizá no. Otros enlaces quedan como una imagen de la página.",
+              )}
+            </p>
+            <div className="modal-actions">
+              <button className="button primary">{t("Add")}</button>
+            </div>
+          </form>
+        </Modal>
       )}
       {dialog === "refs" && (
         <Modal title={L("From my library", "De mi biblioteca")} onClose={() => show("")}>
@@ -817,8 +880,8 @@ function Editor({ board, data, setData, open, notify, dropPoint, addFiles, remov
               <strong>{saving === "html" ? L("Saving…", "Guardando…") : L("Page that plays", "Página que suena")}</strong>
               <span>
                 {L(
-                  "One file with the pictures and sounds inside. It opens in any browser, also offline. Clicking a picture plays the sounds tied to it.",
-                  "Un archivo con las imágenes y los sonidos dentro. Se abre en cualquier navegador, también sin conexión. Al pulsar una imagen suenan los sonidos atados a ella.",
+                  "One file with the pictures, sounds and video files inside. It opens in any browser, also offline. Videos from websites need a connection. Clicking a picture plays the sounds tied to it.",
+                  "Un archivo con las imágenes, los sonidos y tus archivos de video dentro. Se abre en cualquier navegador, también sin conexión. Los videos de sitios web necesitan conexión. Al pulsar una imagen suenan los sonidos atados a ella.",
                 )}
               </span>
             </button>
