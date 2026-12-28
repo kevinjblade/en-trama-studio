@@ -54,6 +54,8 @@ export type BoardNode = {
   body?: string;
   confidence?: Confidence;
   open?: string;
+  /** Width of an item on the sheet of a piece. */
+  w?: number;
   /** Missing on ideas made before version 1.3. */
   createdAt?: string;
 };
@@ -77,6 +79,15 @@ export type CanvasRecord = {
   layout?: Record<string, { x: number; y: number }>;
   /** Joined canvases shown as one small sheet. */
   folded?: string[];
+  /** Set when this is the sheet of an artwork in progress instead of a research canvas. */
+  piece?: Piece;
+};
+export type Piece = {
+  look: "cloth" | "wall" | "page" | "darkroom";
+  format: "wide" | "square" | "tall";
+  medium: string;
+  intent: string;
+  palette: string[];
 };
 export type AppData = {
   canvases?: CanvasRecord[];

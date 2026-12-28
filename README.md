@@ -66,6 +66,23 @@ extension/            Chrome and Edge extension
 supabase/             database draft for possible future sync; not used
 ```
 
+## Pieces
+
+A piece is an artwork in progress: one sheet that gathers pictures, sounds, words, notes and a palette. A sound tied to a picture plays when the picture's button is pressed. The sheet is saved as a PNG, or as one HTML page that holds its pictures and sounds and plays them in any browser.
+
+```text
+components/pieces.tsx   the list of pieces and the sheet
+lib/piece.ts            sizes, places, arranging, and how cords run
+lib/piece-css.ts        the four looks; the app and every saved board use this same text
+lib/sound.ts            loudness of a sound, and `playable`, which a saved page carries as text
+lib/colours.ts          the palette, taken from the pictures
+lib/save-board.ts       the PNG and the HTML page
+lib/example-piece.ts    the example, with pictures made with AI and sounds made with code
+lib/browser-files.ts    added files, when the interface runs in a web browser
+```
+
+Pieces are stored as canvases with a `piece` field, new in version 1.8.0.
+
 ## The browser extension
 
 The extension shows a **Save to En-Trama** button beside selected text. Right-click saves links, images, videos and pages, and Alt+Shift+S saves the selection or the page. Its popup can instead save every selection automatically, or do nothing. Text fields are always skipped.

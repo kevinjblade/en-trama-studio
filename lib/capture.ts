@@ -1,4 +1,5 @@
 import { dropNodes } from "./board";
+import { keptUrl } from "./browser-files";
 import type { AppData, Reference, RefType } from "./types";
 
 /** One saved item from the browser, or an undo for one. */
@@ -31,7 +32,7 @@ const types: RefType[] = [
 ];
 /** Pictures of the sample items ship with the app; the rest are in the Files folder. */
 export const fileUrl = (stored: string) =>
-  stored.startsWith("/art/") ? stored : `app://files/${encodeURIComponent(stored)}`;
+  stored.startsWith("/art/") ? stored : keptUrl(stored) || `app://files/${encodeURIComponent(stored)}`;
 
 export function shorten(text: string, max = 90) {
   const line = text.replace(/\s+/g, " ").trim();

@@ -867,6 +867,35 @@ img.art { display: block; }
   .sidebar-foot { display: none; }
 }
 
+/* Pieces: the sheet itself is styled in lib/piece-css.ts, shared with saved boards */
+.racks { display: grid; grid-template-columns: repeat(auto-fill, 300px); gap: 34px 36px; margin-top: 10px; align-items: end; }
+.racks article { position: relative; }
+.racks .cover-all { position: absolute; inset: 0; }
+.racks article > div:not(.small-sheet) { position: relative; width: max-content; max-width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+.racks .jump { font-size: 18px; line-height: 1.25; font-weight: 600; }
+.racks span { color: var(--muted); font-size: 14px; }
+.small-sheet { box-shadow: 0 0 0 1px var(--line); }
+.racks article:hover .small-sheet { box-shadow: 0 0 0 2px var(--ink); }
+.first-piece { display: grid; justify-items: start; gap: 18px; max-width: 60ch; font-size: 17px; }
+.easel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; min-height: 38px; margin-bottom: 12px; }
+.easel strong { max-width: 42ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.stand { position: relative; }
+.stand > .artboard { margin: 0 auto; box-shadow: 0 0 0 1px var(--line); }
+.stand .item { cursor: grab; touch-action: none; user-select: none; }
+.stand .item:active { cursor: grabbing; }
+.stand .item:hover { outline: 2px solid var(--ink); outline-offset: 3px; }
+.stand .item:is([data-chosen], :focus-visible) { outline: 4px solid #1f6fe5; outline-offset: 3px; }
+.stand .grip { position: absolute; right: -16px; bottom: -16px; width: 30px; height: 30px; border-radius: 50%; border: 4px solid #fff; background: #1f6fe5; cursor: nwse-resize; touch-action: none; }
+.stand .unswatch { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #191814; opacity: 0; }
+.stand .palette li:is(:hover, :focus-within) .unswatch { opacity: 1; }
+@media (hover: none) { .stand .unswatch { opacity: 1; } }
+.stand-empty { position: absolute; top: 34%; left: 0; right: 0; text-align: center; font-size: 18px; color: #1b1a17; pointer-events: none; }
+.stand:has([data-look="darkroom"]) .stand-empty { color: #f4efe6; }
+.ways > button { display: grid; gap: 4px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 4px; }
+.ways > button:hover:enabled { border-color: var(--ink); background: var(--quiet); }
+.ways strong { font-size: 16px; }
+.ways span { color: var(--muted); }
+
 /* A conclusion saved as PDF */
 @page { margin: 22mm 20mm; }
 @media print {

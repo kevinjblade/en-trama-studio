@@ -27,6 +27,7 @@ import type {
 import { emptyData } from "@/lib/types";
 import { hasSamples, isOldSample, showcase, withNewSamples, withoutSamples } from "@/lib/showcase-data";
 import {
+  addFile,
   backupWorkspace,
   loadWorkspace,
   parseWorkspace,
@@ -52,6 +53,7 @@ import { Storage } from "@/components/storage";
 import { Clock, ClockChoices, clocks, type ClockStyle } from "@/components/clock";
 import { lightAt, noon, Shutters, useMinute, Wall } from "@/components/wall";
 import { Canvas, type DropPoint } from "@/components/canvas";
+import { Pieces } from "@/components/pieces";
 import { BrowserSetup } from "@/components/browser-setup";
 import { Empty, id, Locale, Modal, Picks, TourHint, useLocale, type Language } from "@/components/ui";
 import { addReferences, dropReferences, fileReference, fromTransfer, mergeCaptures, repeats, shorten, toReference, type Capture } from "@/lib/capture";
@@ -62,6 +64,7 @@ const pages = [
   "Projects",
   "Collections",
   "Canvas",
+  "Pieces",
   "Connections",
   "Settings",
 ] as const;
@@ -246,7 +249,7 @@ function Workspace({
       page,
       project: currentProject?.id || "",
       collection: currentCollection?.id || "",
-      canvas: page === "Canvas" ? canvasId : "",
+      canvas: page === "Canvas" || page === "Pieces" ? canvasId : "",
     },
     query,
     area,
@@ -356,7 +359,7 @@ function Workspace({
     if (!loaded || tour) return;
     void window.entrama?.setTargets([
       ...data.projects.map((p) => ({ id: `p:${p.id}`, name: p.name })),
-      ...(data.canvases || []).map((b) => ({ id: `c:${b.id}`, name: `${b.name} (${L("canvas", "lienzo")})` })),
+      ...(data.canvases || []).map((b) => ({ id: `c:${b.id}`, name: `${b.name} (${b.piece ? L("piece", "obra") : L("canvas", "lienzo")})` })),
     ]);
   }, [loaded, data.projects, data.canvases, lang]);
 
@@ -370,7 +373,7 @@ function Workspace({
     if (files.length) notify(L("Adding files…", "Añadiendo archivos…"));
     for (const file of files) {
       try {
-        const { stored } = await window.entrama!.addFile(file);
+        const { stored } = await addFile(file);
         list.push(
           fileReference(/^image\.png$/i.test(file.name) ? L("Pasted picture.png", "Imagen pegada.png") : file.name, stored),
         );
@@ -383,7 +386,9 @@ function Workspace({
       missed
         ? L(`${missed} could not be added. Folders and very large files are skipped.`, `No se pudieron añadir: ${missed}. Se omiten carpetas y archivos muy grandes.`)
         : place
-          ? L("Added to this canvas", "Añadido a este lienzo")
+          ? page === "Pieces"
+            ? L("Added to this piece", "Añadido a esta obra")
+            : L("Added to this canvas", "Añadido a este lienzo")
           : list.length === 1
             ? t("Reference saved to your library")
             : L(`${list.length} files added to your library`, `${list.length} archivos añadidos a tu biblioteca`),
@@ -412,8 +417,6 @@ function Workspace({
     const leave = (e: DragEvent) => !e.relatedTarget && setDropping(false);
     const receive = (t: DataTransfer, spot?: { x: number; y: number }) => {
       const { files, capture } = fromTransfer(t);
-      if (files.length && !window.entrama)
-        return notify(L("Files can be added in the desktop app.", "Los archivos se añaden en la aplicación de escritorio."));
       if (files.length || capture) void act.current(files, capture, spot);
     };
     const drop = (e: DragEvent) => {
@@ -550,6 +553,9 @@ function Workspace({
           : r,
       ),
     }));
+
+  /** The Canvas page shows research canvases only; pieces have their own page. */
+  const research = useMemo(() => ({ ...data, canvases: data.canvases?.filter((b) => !b.piece) }), [data]);
 
   const samples = hasSamples(data);
   const oldSamples = samples && hasSamples(data, isOldSample);
@@ -791,7 +797,7 @@ function Workspace({
     },
     {
       name: L("Canvases", "Lienzos"),
-      items: (data.canvases || []).map((b) => ({ id: b.id, name: b.name, size: referencesOn(data, b).length })),
+      items: (data.canvases || []).filter((b) => !b.piece).map((b) => ({ id: b.id, name: b.name, size: referencesOn(data, b).length })),
       open: (key: string) => {
         go("Canvas");
         selectCanvas(key);
@@ -799,6 +805,17 @@ function Workspace({
       all: () => go("Canvas"),
       create: () => go("Canvas"),
       start: t("Open canvas"),
+    },
+    {
+      name: t("Pieces"),
+      items: (data.canvases || []).filter((b) => b.piece).map((b) => ({ id: b.id, name: b.name, size: data.nodes.filter((n) => n.canvasId === b.id).length })),
+      open: (key: string) => {
+        go("Pieces");
+        selectCanvas(key);
+      },
+      all: () => go("Pieces"),
+      create: () => go("Pieces"),
+      start: L("Start a piece", "Empezar una obra"),
     },
   ];
   const desktop = typeof window !== "undefined" && !!window.entrama;
@@ -936,7 +953,7 @@ function Workspace({
               }
             />
           ) : (
-            <div className={"content" + (page === "Canvas" ? " wide" : light ? " wall" : "")}>
+            <div className={"content" + (page === "Canvas" || page === "Pieces" ? " wide" : light ? " wall" : "")}>
               {light && sun && <Shutters angle={light.angle} />}
               {tour && step === TOTAL && page === "Canvas" && (
                 <div className="finale">
@@ -974,7 +991,7 @@ function Workspace({
                   </button>
                 </div>
               )}
-              {!currentProject && !currentCollection && page !== "Canvas" && (
+              {!currentProject && !currentCollection && page !== "Canvas" && page !== "Pieces" && (
                 <div className="page-heading">
                   {light ? (
                     <Clock design={design} now={now} items={data.references} standing={standing} onOpen={openReference} />
@@ -1332,9 +1349,22 @@ function Workspace({
                   first={first}
                   dropPoint={dropPoint}
                   open={openReference}
+                  data={research}
+                  setData={setData}
+                  notify={notify}
+                />
+              )}
+              {page === "Pieces" && (
+                <Pieces
+                  key={visit}
+                  selected={canvasId}
+                  select={selectCanvas}
+                  dropPoint={dropPoint}
+                  open={openReference}
                   data={data}
                   setData={setData}
                   notify={notify}
+                  addFiles={(files) => void add(files)}
                 />
               )}
               {page === "Connections" &&

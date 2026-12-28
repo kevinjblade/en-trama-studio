@@ -15,7 +15,8 @@ const CSP = [
   "script-src 'self' 'unsafe-inline'", // Next.js static export starts from inline scripts
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: app://files",
-  "connect-src 'self'",
+  "media-src 'self' data: app://files",
+  "connect-src 'self' app://files",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -24,7 +25,7 @@ const CSP = [
 
 // A fixed, standard scheme keeps preferences attached to the app across updates.
 protocol.registerSchemesAsPrivileged([
-  { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 
 if (process.env.ENTRAMA_DATA_DIR) app.setPath("userData", path.join(process.env.ENTRAMA_DATA_DIR, "profile"));
@@ -96,6 +97,7 @@ function serve(request) {
         const headers = new Headers(response.headers);
         headers.set("Content-Security-Policy", "default-src 'none'; sandbox");
         headers.set("X-Content-Type-Options", "nosniff");
+        headers.set("Access-Control-Allow-Origin", ORIGIN); // boards read their pictures and sounds
         return new Response(response.body, { status: response.status, headers });
       },
       () => new Response("Not found", { status: 404 }),
@@ -195,10 +197,20 @@ else {
       shell.showItemInFolder(file);
       return true;
     });
-    handle("save-document", async ({ name, text }) => {
-      const title = String(name).replace(/[<>:"/\\|?*\x00-\x1f]+/g, " ").trim().slice(0, 80) || "En-Trama";
+    const titled = (name) => String(name).replace(/[<>:"/\\|?*\x00-\x1f]+/g, " ").trim().slice(0, 80) || "En-Trama";
+    handle("save-board", async ({ name, kind, bytes }) => {
+      const type = kind === "html" ? { name: "HTML", extensions: ["html"] } : { name: "PNG", extensions: ["png"] };
       const { canceled, filePath } = await dialog.showSaveDialog(window, {
-        defaultPath: path.join(app.getPath("documents"), title),
+        defaultPath: path.join(app.getPath(kind === "html" ? "documents" : "pictures"), `${titled(name)}.${type.extensions[0]}`),
+        filters: [type],
+      });
+      if (canceled || !filePath) return false;
+      await fs.writeFile(filePath, Buffer.from(bytes));
+      return true;
+    });
+    handle("save-document", async ({ name, text }) => {
+      const { canceled, filePath } = await dialog.showSaveDialog(window, {
+        defaultPath: path.join(app.getPath("documents"), titled(name)),
         filters: [
           { name: "PDF", extensions: ["pdf"] },
           { name: "Markdown", extensions: ["md"] },

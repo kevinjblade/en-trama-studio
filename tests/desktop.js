@@ -137,7 +137,7 @@ const checks = {
     assert.equal(await crossing.getAttribute("aria-pressed"), "false");
     await crossing.click();
     assert.equal(await crossing.getAttribute("aria-pressed"), "true");
-    for (let i = 0; i < 7; i++) await nav(page, i);
+    for (let i = 0; i < 8; i++) await nav(page, i);
     await page.locator(".topbar .primary").click();
     await page.locator(".modal input").first().fill("Written just before quitting");
     await page.locator('.modal input[type="url"]').fill("https://example.com/a");
@@ -186,7 +186,7 @@ const checks = {
   async "import checks the file, asks, and keeps a backup"() {
     const dir = temp();
     const { app, page, problems } = await open(dir);
-    await nav(page, 6);
+    await nav(page, 7);
     const file = (name, content) => ({ name, mimeType: "application/json", buffer: Buffer.from(content) });
     const input = page.locator('input[type="file"]');
     await input.setInputFiles(file("bad.json", '{"references":1}'));
@@ -308,7 +308,7 @@ const checks = {
       `--host-resolver-rules=MAP site.test 127.0.0.1:${site.address().port}, MAP * ~NOTFOUND`,
     ]);
     try {
-      await nav(page, 6);
+      await nav(page, 7);
       await page.locator("[data-thumbnails] button").nth(1).click();
       const base = { type: "website", description: "", notes: "", tags: [], projectIds: [], author: "", source: "site.test", createdAt: new Date().toISOString() };
       const names = ["article", "small", "plain", "inward", "gone", "article#:~:text=words"];
@@ -320,7 +320,7 @@ const checks = {
       await page.waitForTimeout(400);
       assert.equal(asked.length, 0, "switched off means no visits");
       assert.match(await page.locator('.reference-card:has([data-clip="r2"]) .cover').innerText(), /site\.test/);
-      await nav(page, 6);
+      await nav(page, 7);
       await page.locator("[data-thumbnails] button").first().click();
       await nav(page, 1);
       await page.waitForFunction(() => document.querySelectorAll(".cover img").length === 5, null, { timeout: 40000 });
@@ -547,7 +547,7 @@ const checks = {
     await page.keyboard.press("Escape");
 
     for (const design of ["written", "quipu", "net", "cards", "plain", "day"]) {
-      await nav(page, 6);
+      await nav(page, 7);
       const choice = page.locator(`[data-choose=${design}]`);
       await choice.click();
       assert.equal(await choice.getAttribute("aria-pressed"), "true");
@@ -616,7 +616,7 @@ const checks = {
     await nav(page, 0);
     await time.selectOption("today");
     await page.clock.setFixedTime(new Date("2026-12-17T09:00:00"));
-    await nav(page, 6);
+    await nav(page, 7);
     await nav(page, 0);
     await page.locator(".none button").click();
     assert.equal(await page.locator(".prints figure").count(), 5);
@@ -870,13 +870,136 @@ const checks = {
       [1440, 1080],
     );
     // Freeing space spares what the library uses
-    await nav(page, 6);
+    await nav(page, 7);
     await page.locator(".weights dd").first().waitFor();
     await page.locator(".settings button", { hasText: "Free up space" }).click();
     await page.locator("[role=status]", { hasText: /freed\.|nothing to free/ }).waitFor();
     assert.ok(fs.existsSync(path.join(dir, "Files", item.file)) && fs.existsSync(path.join(dir, "Files", item.image)));
     await app.close();
     assert.deepEqual(problems, []);
+  },
+  async "a piece gathers pictures and sounds, ties them, and saves a board that plays"() {
+    const dir = temp();
+    const out = temp();
+    let { app, page, problems, outside } = await open(dir);
+    const shot = async (name) => shots && page.screenshot({ path: path.join(shots, `piece-${name}.png`) });
+    await nav(page, 5);
+    await page.locator("[data-example]").click();
+    await page.locator(".artboard .item").nth(9).waitFor();
+    // Everything sits inside the sheet, and nothing covers anything else
+    const boxes = await page.locator(".artboard .item").evaluateAll((all) => all.map((e) => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight]));
+    for (const [i, [x, y, w, h]] of boxes.entries()) {
+      assert.ok(x >= 0 && y >= 0 && x + w <= 1601 && y + h <= 1001, `item ${i} is outside: ${boxes[i]}`);
+      for (const [X, Y, W, H] of boxes.slice(i + 1)) assert.ok(x + w <= X + 1 || X + W <= x + 1 || y + h <= Y + 1 || Y + H <= y + 1, "items overlap");
+    }
+    assert.equal(await page.locator(".ties g").count(), 3);
+    await page.locator("[data-colours]").click();
+    await page.locator(".palette li").nth(4).waitFor();
+    for (const look of ["wall", "page", "darkroom", "cloth"]) {
+      await page.locator(`[data-look-choice=${look}]`).click();
+      await page.waitForTimeout(250);
+      await shot(look);
+    }
+    // A picture plays the sound tied to it, and stops again
+    const play = page.locator(".picture > .play").first();
+    await play.click();
+    await page.locator(".sound .play[data-on]").waitFor();
+    await page.waitForFunction(() => +getComputedStyle(document.querySelector(".sound:has(.play[data-on])")).getPropertyValue("--at") > 0);
+    await shot("playing");
+    await play.click();
+    await page.waitForFunction(() => !document.querySelector("[data-on]"));
+
+    // The person's own files, through the file button
+    const wav = path.join(out, "Lluvia.wav");
+    const samples = Buffer.alloc(16000);
+    for (let i = 0; i < 8000; i++) samples.writeInt16LE(Math.round(Math.sin(i / 6) * 9000 * (i / 8000)), i * 2);
+    const head = Buffer.from("524946460000000057415645666d74201000000001000100401f0000803e0000020010006461746100000000", "hex");
+    head.writeUInt32LE(36 + samples.length, 4);
+    head.writeUInt32LE(samples.length, 40);
+    fs.writeFileSync(wav, Buffer.concat([head, samples]));
+    await page.locator("[data-piece-files]").setInputFiles([wav, path.join(root, "public/art/ecuador/guacamayo.jpg")]);
+    const own = page.locator(".item.sound", { hasText: "Lluvia" });
+    await own.waitFor();
+    const bird = page.locator('.item.picture[aria-label="guacamayo"]');
+    await bird.waitFor();
+    await own.locator("p span", { hasText: "0:01" }).waitFor();
+    // Tie, move, resize, remove and undo
+    await bird.click({ position: { x: 20, y: 20 } });
+    await page.locator("[data-tie]").click();
+    await own.locator("p").click();
+    await bird.locator(".play").waitFor();
+    assert.equal(await page.locator(".ties g").count(), 4);
+    await bird.click({ position: { x: 20, y: 20 } });
+    const wide = await bird.evaluate((e) => e.offsetWidth);
+    const grip = await bird.locator(".grip").boundingBox();
+    await page.mouse.move(grip.x + 8, grip.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(grip.x - 30, grip.y - 30, { steps: 4 });
+    await page.mouse.up();
+    assert.ok((await bird.evaluate((e) => e.offsetWidth)) < wide, "the picture did not get smaller");
+    const left = await bird.evaluate((e) => e.offsetLeft);
+    const b = await bird.boundingBox();
+    await page.mouse.move(b.x + 20, b.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 80, b.y + 10, { steps: 4 });
+    await page.mouse.up();
+    assert.notEqual(await bird.evaluate((e) => e.offsetLeft), left);
+    await page.locator("[data-take]").click();
+    assert.equal(await bird.count(), 0);
+    await page.locator("[role=status] button", { hasText: "Undo" }).click();
+    await bird.locator(".play").waitFor();
+    await page.locator("[data-add-note]").click();
+    await page.locator("dialog textarea").fill("Sal & agua <b>");
+    await page.locator("dialog .primary").click();
+    await page.locator(".item.slip", { hasText: "Sal & agua <b>" }).waitFor();
+    await page.locator(".stand").click({ position: { x: 2, y: 2 } });
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => document.activeElement.blur());
+
+    // Both kinds of board, saved through the real dialog's answer
+    for (const kind of ["png", "html"]) {
+      const file = path.join(out, `board.${kind}`);
+      await app.evaluate(({ dialog }, filePath) => void (dialog.showSaveDialog = async () => ({ canceled: false, filePath })), file);
+      await page.locator("[data-save-board]").click();
+      await page.locator(`[data-save=${kind}]`).click();
+      await page.locator("[role=status]", { hasText: "Board saved" }).waitFor({ timeout: 30000 });
+      await page.locator("dialog").waitFor({ state: "detached" });
+      if (shots) fs.copyFileSync(file, path.join(shots, `board.${kind}`));
+    }
+    const png = fs.readFileSync(path.join(out, "board.png"));
+    assert.equal(png.readUInt32BE(16), 3200);
+    assert.ok(png.readUInt32BE(20) < 3000, "the title block is taller than it should be");
+    assert.ok(png.length > 1e6, "the picture looks empty");
+    const text = fs.readFileSync(path.join(out, "board.html"), "utf8");
+    assert.doesNotMatch(text.replace(/data:[^"')]+/g, ""), /app:\/\/|src="\/|data-tool/);
+    const seen = app.waitForEvent("window");
+    await app.evaluate(({ BrowserWindow }, file) => void new BrowserWindow({ width: 1300, height: 900 }).loadFile(file), path.join(out, "board.html"));
+    const board = await seen;
+    board.on("pageerror", (e) => problems.push(e.message));
+    await board.waitForLoadState();
+    await board.locator(".picture[data-play]").first().click();
+    await board.locator(".sound .play[data-on]").waitFor();
+    assert.equal(await board.locator(".picture[data-play]").count(), 4);
+    assert.equal(await board.evaluate(() => [...document.fonts].some((f) => /Schibsted/.test(f.family) && f.status === "loaded")), true);
+    if (shots) await board.screenshot({ path: path.join(shots, "piece-saved-page.png") });
+    await board.close();
+
+    // It is still there after a restart, and the Canvas page does not mix it with research
+    await app.close();
+    ({ app, page, problems } = await open(dir));
+    await nav(page, 4);
+    assert.equal(await page.locator(".atlas article", { hasText: "Rising room" }).count(), 0);
+    await nav(page, 5);
+    await page.locator(".small-sheet .item").nth(12).waitFor();
+    await shot("list");
+    await page.locator(".racks .cover-all").click();
+    assert.equal(await page.locator(".ties g").count(), 4);
+    await page.locator("[data-delete-piece]").click();
+    await page.locator("[role=status] button", { hasText: "Undo" }).click();
+    await page.locator(".racks [data-piece]").waitFor();
+    await app.close();
+    assert.deepEqual(problems, []);
+    assert.deepEqual(outside, []);
   },
 };
 (async () => {
